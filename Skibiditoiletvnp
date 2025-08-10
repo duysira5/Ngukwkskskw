@@ -1,0 +1,372 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "VNP Hub VIP",
+    LoadingTitle = "Loading UI...",
+    LoadingSubtitle = "By Lê Bảo Duy",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "VNP_Hub_Config",
+        FileName = "Settings"
+    },
+})
+
+local Tab = Window:CreateTab("Farm⭐", 4483362458)
+
+-- Lưu quest đang chọn
+local selectedQuest = "Auto Quest 1 - Pride"
+
+Tab:CreateDropdown({
+    Name = "Chọn Auto Quest",
+    Options = {
+        "Auto Quest 1 - Pride",
+        "Auto Quest 2 - Grab",
+        "Auto Quest 3 - Sukuna",
+        "Auto Quest 4 - Kaido",
+        "Auto Quest 5 - Nickbeo",
+        "Auto Quest 6 - Tengen",
+        "Auto Quest 7 - Paw",
+        "Auto Quest 8 - Cid",
+        "Auto Quest 9 - Geto",
+        "Auto Quest 10 - Magma"
+    },
+    CurrentOption = selectedQuest,
+    Callback = function(option)
+        selectedQuest = option
+        print("Đã chọn quest:", selectedQuest)
+    end
+})
+
+-- Toggle Auto Quest
+local autoQuest = false
+Tab:CreateToggle({
+    Name = "Bật Auto Quest",
+    CurrentValue = false,
+    Callback = function(state)
+        autoQuest = state
+        if autoQuest then
+            task.spawn(function()
+                while autoQuest do
+                    if selectedQuest == "Auto Quest 1 - Pride" then
+                        workspace.NPCS.Quest9.ClickPart.QuestTake.QuestTake.Accept3.RemoteEvent:FireServer()
+                    elseif selectedQuest == "Auto Quest 2 - Grab" then
+                        workspace.NPCS.Quest7.ClickPart.QuestTake.QuestTake.Accept2.RemoteEvent:FireServer()
+                    elseif selectedQuest == "Auto Quest 3 - Sukuna" then
+                        workspace.NPCS.Quest6.ClickPart.QuestTake.QuestTake.Accept2.RemoteEvent:FireServer()
+                    elseif selectedQuest == "Auto Quest 4 - Kaido" then
+                        workspace.NPCS.Quest0.ClickPart.QuestTake.QuestTake.Accept2.RemoteEvent:FireServer()
+                    elseif selectedQuest == "Auto Quest 5 - Nickbeo" then
+                        workspace.NPCS.Quest4.ClickPart.QuestTake.QuestTake.Accept2.RemoteEvent:FireServer()
+                    elseif selectedQuest == "Auto Quest 6 - Tengen" then
+                        workspace.NPCS.Quest5.ClickPart.QuestTake.QuestTake.Accept2.RemoteEvent:FireServer()
+                    elseif selectedQuest == "Auto Quest 7 - Paw" then
+                        workspace.NPCS.Quest1.ClickPart.QuestTake.QuestTake.Accept1.RemoteEvent:FireServer()
+                    elseif selectedQuest == "Auto Quest 8 - Cid" then
+                        workspace.NPCS.Quest8.ClickPart.QuestTake.QuestTake.Accept2.RemoteEvent:FireServer()
+                    elseif selectedQuest == "Auto Quest 9 - Geto" then
+                        workspace.NPCS.Quest8.ClickPart.QuestTake.QuestTake.Accept1.RemoteEvent:FireServer()
+                    elseif selectedQuest == "Auto Quest 10 - Magma" then
+                        workspace.NPCS.Quest2.ClickPart.QuestTake.QuestTake.Accept1.RemoteEvent:FireServer()
+                    end
+                    task.wait(0.1)
+                end
+            end)
+        else
+            print("Auto Quest TẮT")
+        end
+    end
+})
+local firstClick = false
+local autoQuestRunning = false
+
+Tab:CreateButton({
+    Name = "Auto Quest Kaidou",
+    Callback = function()
+        if not firstClick then
+            firstClick = true
+            Rayfield:Notify({
+                Title = "Auto Quest Kaidou",
+                Content = "Nhấn thêm 1 lần nữa để bắt đầu!",
+                Duration = 3
+            })
+        else
+            if autoQuestRunning then
+                Rayfield:Notify({
+                    Title = "Auto Quest Kaidou",
+                    Content = "Đang chạy rồi!",
+                    Duration = 3
+                })
+                return
+            end
+            autoQuestRunning = true
+
+            -- Nhấn lấy quest
+            pcall(function()
+                fireclickdetector(
+                    workspace["Map-Islands"]["Kaido Island [ Lv 1000+ ]"]["KAIDOUU QUESTTT"].ClickPart.ClickDetector
+                )
+            end)
+
+            -- Loop nhận quest
+            task.spawn(function()
+                while autoQuestRunning do
+                    pcall(function()
+                        game:GetService("Players").LocalPlayer
+                            .PlayerGui.QuestTake.Accept1.RemoteEvent:FireServer()
+                    end)
+                    task.wait(0.1)
+                end
+            end)
+        end
+    end
+})
+
+-- Kill Aura settings
+local auraEnabled = false
+local auraRange = 50
+
+-- Toggle bật/tắt Kill Aura
+Tab:CreateToggle({
+    Name = "Bật Kill Aura",
+    CurrentValue = false,
+    Callback = function(state)
+        auraEnabled = state
+        print("Kill Aura:", auraEnabled and "ON" or "OFF")
+    end
+})
+
+-- Slider chỉnh phạm vi Kill Aura
+Tab:CreateSlider({
+    Name = "Phạm vi Kill Aura",
+    Range = {10, 500},
+    Increment = 10,
+    Suffix = "studs",
+    CurrentValue = auraRange,
+    Callback = function(value)
+        auraRange = value
+        print("Phạm vi Kill Aura:", auraRange)
+    end
+})
+
+-- Kill Aura loop
+task.spawn(function()
+    while task.wait(0.2) do
+        if auraEnabled then
+            sethiddenproperty(game.Players.LocalPlayer, "SimulationRadius", 112412400000)
+            sethiddenproperty(game.Players.LocalPlayer, "MaxSimulationRadius", 112412400000)
+            for _, d in pairs(workspace:GetDescendants()) do
+                if d:IsA("Humanoid") and d.Parent:FindFirstChild("HumanoidRootPart") then
+                    local hrp = d.Parent.HumanoidRootPart
+                    local dist = (hrp.Position - game.Players.LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
+                    if d.Parent.Name ~= game.Players.LocalPlayer.Name and dist <= auraRange then
+                        d.Health = 0
+                    end
+                end
+            end
+        end
+    end
+end)
+-- Skill No Cooldown
+local skillEnabled = false
+
+Tab:CreateToggle({
+    Name = "Skill No Cooldown",
+    CurrentValue = false,
+    Callback = function(state)
+        skillEnabled = state
+        print("Skill No Cooldown:", skillEnabled and "ON" or "OFF")
+    end
+})
+
+-- Lấy danh sách event "Fire"
+local events = {}
+for _, obj in ipairs(game:GetDescendants()) do
+    if (obj:IsA("BindableEvent") or obj:IsA("RemoteEvent")) and obj.Name == "Fire" then
+        table.insert(events, obj)
+    end
+end
+
+-- Loop kích event khi bật
+task.spawn(function()
+    while task.wait(0.7) do
+        if skillEnabled then
+            for _, ev in ipairs(events) do
+                if ev:IsA("BindableEvent") then
+                    ev:Fire()
+                elseif ev:IsA("RemoteEvent") then
+                    ev:FireServer()
+                end
+                task.wait(0.7) -- thời gian giữa mỗi lần kích
+            end
+        end
+    end
+end)
+local fastAttack = false
+
+Tab:CreateToggle({
+    Name = "Fast attack xuyên off ⚔️",
+    CurrentValue = false,
+    Callback = function(state)
+        fastAttack = state
+        print("Fast Attack:", fastAttack and "ON" or "OFF")
+    end
+})
+
+-- Loop Fast Attack
+task.spawn(function()
+    while task.wait(0.1) do
+        if fastAttack then
+            local Players = game:GetService("Players")
+            for _, player in pairs(Players:GetPlayers()) do
+                if player and player:FindFirstChild("Backpack") then
+                    local backpack = player.Backpack
+                    for _, item in pairs(backpack:GetChildren()) do
+                        if item:IsA("Tool") or item:IsA("Model") then
+                            for _, property in pairs(item:GetChildren()) do
+                                if property:IsA("RemoteEvent") then
+                                    property:FireServer()
+                                    print(player.Name .. " đã kích hoạt " .. item.Name .. " -> " .. property.Name .. "!")
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end)
+Tab:CreateButton({
+    Name = "Kích hoạt toàn bộ giáp ⚙️",
+    Callback = function()
+        local Players = game:GetService("Players")
+        local armors = {
+            "Cursed-Armor", "Unique-Armor", "Darkness-Armor", "Thunder-Armor",
+            "Diamond-Armor", "Golden-Armor", "Epic-Armor", "Iron-Armor", "Wooden-Armor"
+        }
+
+        for _, player in pairs(Players:GetPlayers()) do
+            local backpack = player:FindFirstChild("Backpack")
+            if backpack then
+                for _, armorName in pairs(armors) do
+                    local armor = backpack:FindFirstChild(armorName)
+                    if armor and armor:FindFirstChild("K") and armor.K:FindFirstChild("Fire") then
+                        armor.K.Fire:FireServer()
+                        print(player.Name .. " đã kích hoạt giáp: " .. armorName)
+                    end
+                end
+            end
+        end
+    end
+})
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+Tab:CreateToggle({
+    Name = "Lấy VIP",
+    CurrentValue = false,
+    Callback = function(state)
+        if state then
+            LocalPlayer:SetAttribute("IsVIP", true)
+        else
+            LocalPlayer:SetAttribute("IsVIP", false)
+        end
+    end
+})
+-- Biến bật/tắt
+local autoRandom = false
+
+Tab:CreateToggle({
+    Name = "Random Secret sea 1",
+    CurrentValue = false,
+    Flag = "RandomSecret",
+    Callback = function(state)
+        autoRandom = state
+        if autoRandom then
+            task.spawn(function()
+                while autoRandom do
+                    pcall(function()
+                        fireclickdetector(
+                            game:GetService("Workspace").MAP["STARTER ISLAND [ Lv 1+ ]"]["Secret Random"].RANDOM
+                        )
+                    end)
+                    task.wait(0.1) -- tốc độ click, chỉnh nhỏ hơn nếu muốn nhanh hơn
+                end
+            end)
+        end
+    end
+})
+Tab:CreateButton({
+    Name = "Teleport to sea No 2000",
+    Callback = function()
+        local TeleportService = game:GetService("TeleportService")
+        local player = game.Players.LocalPlayer
+        local secondSeaID = 7258239416
+        TeleportService:Teleport(secondSeaID, player)
+    end
+})
+Tab:CreateButton({
+    Name = "Get 1B Level",
+    Callback = function()
+        local player = game:GetService("Players").LocalPlayer
+
+        -- Đặt level thành 1 tỷ
+        if player:FindFirstChild("Data") and player.Data:FindFirstChild("Levels") then
+            player.Data.Levels.Value = 1000000000
+        end
+
+        -- Đặt points thành 3 tỷ
+        if player:FindFirstChild("Data") and player.Data:FindFirstChild("Points") then
+            player.Data.Points.Value = 3000000000
+        end
+
+        print("Đã set 1B Level và 3B Points cho nhân vật!")
+    end
+})
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Nút Realtriple katana
+Tab:CreateButton({
+    Name = "Realtriple katana",
+    Callback = function()
+        for i = 1, 10 do
+            local katana = workspace.MAP["STARTER ISLAND [ Lv 1+ ]"]:GetChildren()[5]:FindFirstChild("Real Triple Katana")
+            if katana and katana:FindFirstChild("Z") and katana.Z:FindFirstChild("Fire") then
+                katana.Z.Fire:FireServer()
+            end
+        end
+    end,
+})
+
+-- Nút SniperCombat
+Tab:CreateButton({
+    Name = "SniperCombat",
+    Callback = function()
+        local sniper = LocalPlayer.Backpack:FindFirstChild("Sniper Combat")
+        if sniper and sniper:FindFirstChild("Z") and sniper.Z:FindFirstChild("Fire") then
+            for i = 1, 20 do
+                sniper.Z.Fire:FireServer()
+                task.wait(0.05)
+            end
+        end
+    end,
+})
+
+-- Nút Spam skill super
+Tab:CreateButton({
+    Name = "Spam skill super",
+    Callback = function()
+        for _, obj in ipairs(game:GetDescendants()) do
+            if obj:IsA("BindableEvent") or obj:IsA("RemoteEvent") then
+                if obj.Name == "Fire" then
+                    if obj:IsA("BindableEvent") then
+                        obj:Fire()
+                    elseif obj:IsA("RemoteEvent") then
+                        obj:FireServer()
+                    end
+                end
+            end
+        end
+    end,
+})
+
